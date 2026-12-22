@@ -4,7 +4,7 @@ Aplicación web local para crear citas y referencias bibliográficas. Está hech
 
 ## Acceso en línea
 
-Versión publicada: [Citador de trabajos de investigación](https://solucionesuniversalespanama.github.io/citador/)
+Versión publicada: <a href="https://solucionesuniversalespanama.github.io/citador/" target="_blank" rel="noopener noreferrer">Citador de trabajos de investigación</a>
 
 ## Normas disponibles
 
@@ -49,9 +49,11 @@ La presentación de las citas se adapta a la norma y al sistema elegido. Por eje
 
 ### Guardar, exportar e importar
 
-Las fuentes agregadas se guardan automáticamente en el almacenamiento local del navegador. **Guardar sesión (.json)** descarga una copia de respaldo. **Cargar sesión (.json)** importa un archivo y combina sus fuentes con las existentes; las fuentes con el mismo identificador se actualizan.
+El formulario y las fuentes se guardan automáticamente en el navegador (con una breve espera después de cada cambio) y se recuperan al volver a abrir la aplicación. **Exportar respaldo** descarga un archivo JSON con fecha; **Cargar archivo** reemplaza el documento actual. Si hay un borrador local distinto, la aplicación permite restaurarlo o descartarlo antes de continuar. Los archivos se validan antes de cargarse.
 
-El archivo de respaldo JSON es el medio para trasladar la sesión a otro navegador o equipo. El guardado automático del navegador no sincroniza datos entre dispositivos.
+En navegadores compatibles, **Vincular archivo** permite guardar automáticamente en un archivo elegido. Si no se admite esta función, el botón descarga un respaldo en su lugar. **Limpiar borrador local** elimina la copia del navegador tras pedir confirmación. `Ctrl+S` (o `Cmd+S` en macOS) guarda el archivo vinculado o descarga un respaldo. Si hay cambios que aún no están en una copia exportada o vinculada, la aplicación avisa antes de cerrar. También muestra un aviso si detecta el documento abierto en otra pestaña.
+
+Los respaldos JSON permiten trasladar la sesión a otro navegador o equipo. El guardado automático del navegador no sincroniza datos entre dispositivos.
 
 ## Funcionamiento y estructura
 
@@ -81,4 +83,4 @@ Texto oficial: [GNU Affero General Public License, versión 3](https://www.gnu.o
 
 ## Créditos
 
-Canal de YouTube: **solucionesuniversalespanama**.
+Canal de YouTube: <a href="https://www.youtube.com/@solucionesuniversalespanama" target="_blank" rel="noopener noreferrer">solucionesuniversalespanama</a>.
