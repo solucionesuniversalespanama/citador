@@ -2,6 +2,10 @@
 
 Aplicación web local para crear citas y referencias bibliográficas. Está hecha con HTML, CSS y JavaScript nativo; no requiere frameworks, paquetes, CDN ni servicios externos.
 
+## Acceso en línea
+
+Versión publicada: [Citador de trabajos de investigación](https://solucionesuniversalespanama.github.io/citador/)
+
 ## Normas disponibles
 
 - APA, 7.ª edición
