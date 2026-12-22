@@ -1,0 +1,257 @@
+{
+  "id": "CSE",
+  "name": "CSE 8.ª edición (2014)",
+  "version": "8.0.0",
+  "formatter": "cse",
+  "description": "Scientific Style and Format: The CSE Manual for Authors, Editors, and Publishers, 8.ª edición. Incluye los sistemas Nombre-año, Nombre-cita y Cita-secuencia; el manual usa Cita-secuencia en sus propias referencias.",
+  "authority": "Council of Science Editors",
+  "sourceUrl": "https://www.scientificstyleandformat.org/Tools/SSF-Citation-Quick-Guide.html",
+  "citationSystems": [
+    "name-year",
+    "citation-name",
+    "citation-sequence"
+  ],
+  "defaultCitationSystem": "citation-sequence",
+  "citationSystemDetails": {
+    "name-year": {
+      "label": "Nombre-año",
+      "inText": "Apellido y año; narrativa o parentética",
+      "referenceOrder": "Alfabético por autor y cronológico para obras del mismo autor"
+    },
+    "citation-name": {
+      "label": "Nombre-cita",
+      "inText": "Número arábigo en superíndice",
+      "referenceOrder": "Alfabético por autor; los números siguen ese orden"
+    },
+    "citation-sequence": {
+      "label": "Cita-secuencia",
+      "inText": "Número arábigo en superíndice",
+      "referenceOrder": "Orden de primera aparición de la cita"
+    }
+  },
+  "formattingRules": {
+    "authorNames": "Apellido seguido de iniciales sin puntos",
+    "journalTitles": "Usar la abreviatura oficial de la revista cuando exista",
+    "doi": "Incluir el identificador DOI cuando esté disponible",
+    "onlineSources": "Incluir fecha de consulta y URL en páginas web cuando corresponda"
+  },
+  "fieldPolicy": {
+    "asteriskMeans": "recommended",
+    "requiredFields": [],
+    "missingYear": "n.d.",
+    "missingAuthor": "use-title"
+  },
+  "documentTypes": [
+    {
+      "id": "LIBRO",
+      "label": "Libro",
+      "fields": [
+        {"id":"autor","label":"* Autor(es)","type":"text","recommended":true,"isAuthor":true},
+        {"id":"autor_corp","label":"Autor corporativo","type":"text","recommended":false,"isAuthor":false},
+        {"id":"titulo","label":"* Título","type":"text","recommended":true,"isAuthor":false},
+        {"id":"edicion","label":"Edición","type":"text","recommended":false,"isAuthor":false},
+        {"id":"volumen","label":"Volumen","type":"text","recommended":false,"isAuthor":false},
+        {"id":"ciudad","label":"Ciudad de publicación","type":"text","recommended":false,"isAuthor":false},
+        {"id":"provincia","label":"Estado o región","type":"text","recommended":false,"isAuthor":false},
+        {"id":"pais","label":"País","type":"text","recommended":false,"isAuthor":false},
+        {"id":"editorial","label":"* Editorial","type":"text","recommended":true,"isAuthor":false},
+        {"id":"anio","label":"* Año","type":"text","recommended":true,"isAuthor":false},
+        {"id":"paginas","label":"Páginas","type":"text","recommended":false,"isAuthor":false},
+        {"id":"doi","label":"DOI","type":"text","recommended":false,"isAuthor":false},
+        {"id":"url","label":"URL","type":"text","recommended":false,"isAuthor":false}
+      ]
+    },
+    {
+      "id": "CAPITULO",
+      "label": "Capítulo o parte de libro",
+      "fields": [
+        {"id":"autor","label":"* Autor(es) del capítulo","type":"text","recommended":true,"isAuthor":true},
+        {"id":"autor_corp","label":"Autor corporativo","type":"text","recommended":false,"isAuthor":false},
+        {"id":"titulo","label":"* Título del capítulo","type":"text","recommended":true,"isAuthor":false},
+        {"id":"titulo_libro","label":"* Título del libro","type":"text","recommended":true,"isAuthor":false},
+        {"id":"editor","label":"Editor(es) del libro","type":"text","recommended":false,"isAuthor":true},
+        {"id":"edicion","label":"Edición","type":"text","recommended":false,"isAuthor":false},
+        {"id":"volumen","label":"Volumen","type":"text","recommended":false,"isAuthor":false},
+        {"id":"paginas","label":"* Páginas del capítulo","type":"text","recommended":true,"isAuthor":false},
+        {"id":"ciudad","label":"Ciudad de publicación","type":"text","recommended":false,"isAuthor":false},
+        {"id":"provincia","label":"Estado o región","type":"text","recommended":false,"isAuthor":false},
+        {"id":"pais","label":"País","type":"text","recommended":false,"isAuthor":false},
+        {"id":"editorial","label":"* Editorial","type":"text","recommended":true,"isAuthor":false},
+        {"id":"anio","label":"* Año","type":"text","recommended":true,"isAuthor":false},
+        {"id":"doi","label":"DOI","type":"text","recommended":false,"isAuthor":false},
+        {"id":"url","label":"URL","type":"text","recommended":false,"isAuthor":false}
+      ]
+    },
+    {
+      "id": "ARTICULO_REVISTA",
+      "label": "Artículo de revista científica",
+      "fields": [
+        {"id":"autor","label":"* Autor(es)","type":"text","recommended":true,"isAuthor":true},
+        {"id":"autor_corp","label":"Autor corporativo","type":"text","recommended":false,"isAuthor":false},
+        {"id":"titulo","label":"* Título del artículo","type":"text","recommended":true,"isAuthor":false},
+        {"id":"nombre_journal","label":"* Nombre de la revista","type":"text","recommended":true,"isAuthor":false},
+        {"id":"anio","label":"* Año","type":"text","recommended":true,"isAuthor":false},
+        {"id":"volumen","label":"Volumen","type":"text","recommended":false,"isAuthor":false},
+        {"id":"numero","label":"Número o fascículo","type":"text","recommended":false,"isAuthor":false},
+        {"id":"paginas","label":"Páginas o número de artículo","type":"text","recommended":false,"isAuthor":false},
+        {"id":"anio_consulta","label":"Año de consulta (fuente en línea)","type":"text","recommended":false,"isAuthor":false},
+        {"id":"mes_consulta","label":"Mes de consulta","type":"text","recommended":false,"isAuthor":false},
+        {"id":"dia_consulta","label":"Día de consulta","type":"text","recommended":false,"isAuthor":false},
+        {"id":"doi","label":"DOI","type":"text","recommended":false,"isAuthor":false},
+        {"id":"url","label":"URL","type":"text","recommended":false,"isAuthor":false}
+      ]
+    },
+    {
+      "id": "ARTICULO_PERIODICO",
+      "label": "Artículo de periódico",
+      "fields": [
+        {"id":"autor","label":"Autor(es)","type":"text","recommended":false,"isAuthor":true},
+        {"id":"autor_corp","label":"Autor corporativo","type":"text","recommended":false,"isAuthor":false},
+        {"id":"titulo","label":"* Título del artículo","type":"text","recommended":true,"isAuthor":false},
+        {"id":"titulo_periodico","label":"* Nombre del periódico","type":"text","recommended":true,"isAuthor":false},
+        {"id":"ciudad","label":"Ciudad","type":"text","recommended":false,"isAuthor":false},
+        {"id":"anio","label":"* Año","type":"text","recommended":true,"isAuthor":false},
+        {"id":"mes","label":"Mes","type":"text","recommended":false,"isAuthor":false},
+        {"id":"dia","label":"Día","type":"text","recommended":false,"isAuthor":false},
+        {"id":"edicion","label":"Edición o sección","type":"text","recommended":false,"isAuthor":false},
+        {"id":"paginas","label":"Páginas","type":"text","recommended":false,"isAuthor":false},
+        {"id":"url","label":"URL","type":"text","recommended":false,"isAuthor":false}
+      ]
+    },
+    {
+      "id": "CONFERENCIA",
+      "label": "Ponencia o actas de congreso",
+      "fields": [
+        {"id":"autor","label":"* Autor(es)","type":"text","recommended":true,"isAuthor":true},
+        {"id":"autor_corp","label":"Autor corporativo","type":"text","recommended":false,"isAuthor":false},
+        {"id":"titulo","label":"* Título de la ponencia o actas","type":"text","recommended":true,"isAuthor":false},
+        {"id":"nombre_conf","label":"* Nombre de la conferencia","type":"text","recommended":true,"isAuthor":false},
+        {"id":"anio","label":"* Año","type":"text","recommended":true,"isAuthor":false},
+        {"id":"ciudad","label":"Lugar de celebración/publicación","type":"text","recommended":false,"isAuthor":false},
+        {"id":"editorial","label":"Editorial o entidad organizadora","type":"text","recommended":false,"isAuthor":false},
+        {"id":"paginas","label":"Páginas","type":"text","recommended":false,"isAuthor":false},
+        {"id":"doi","label":"DOI","type":"text","recommended":false,"isAuthor":false},
+        {"id":"url","label":"URL","type":"text","recommended":false,"isAuthor":false}
+      ]
+    },
+    {
+      "id": "TESIS",
+      "label": "Tesis o disertación",
+      "fields": [
+        {"id":"autor","label":"* Autor(a)","type":"text","recommended":true,"isAuthor":true},
+        {"id":"titulo","label":"* Título","type":"text","recommended":true,"isAuthor":false},
+        {"id":"tipo_informe","label":"Tipo de trabajo (tesis, disertación)","type":"text","recommended":false,"isAuthor":false},
+        {"id":"institucion","label":"* Institución otorgante","type":"text","recommended":true,"isAuthor":false},
+        {"id":"ciudad","label":"Ciudad","type":"text","recommended":false,"isAuthor":false},
+        {"id":"anio","label":"* Año","type":"text","recommended":true,"isAuthor":false},
+        {"id":"paginas","label":"Páginas","type":"text","recommended":false,"isAuthor":false},
+        {"id":"url","label":"URL o repositorio","type":"text","recommended":false,"isAuthor":false}
+      ]
+    },
+    {
+      "id": "INFORME",
+      "label": "Informe técnico o gubernamental",
+      "fields": [
+        {"id":"autor","label":"Autor(es)","type":"text","recommended":false,"isAuthor":true},
+        {"id":"autor_corp","label":"Autor corporativo","type":"text","recommended":false,"isAuthor":false},
+        {"id":"titulo","label":"* Título del informe","type":"text","recommended":true,"isAuthor":false},
+        {"id":"tipo_informe","label":"Tipo o número de informe","type":"text","recommended":false,"isAuthor":false},
+        {"id":"institucion","label":"* Institución responsable","type":"text","recommended":true,"isAuthor":false},
+        {"id":"ciudad","label":"Lugar de publicación","type":"text","recommended":false,"isAuthor":false},
+        {"id":"editorial","label":"Editor o entidad publicadora","type":"text","recommended":false,"isAuthor":false},
+        {"id":"anio","label":"* Año","type":"text","recommended":true,"isAuthor":false},
+        {"id":"paginas","label":"Páginas","type":"text","recommended":false,"isAuthor":false},
+        {"id":"url","label":"URL","type":"text","recommended":false,"isAuthor":false}
+      ]
+    },
+    {
+      "id": "PAGINA_WEB",
+      "label": "Página o sitio web",
+      "fields": [
+        {"id":"autor","label":"Autor(es)","type":"text","recommended":false,"isAuthor":true},
+        {"id":"autor_corp","label":"Autor corporativo","type":"text","recommended":false,"isAuthor":false},
+        {"id":"titulo","label":"* Título de la página","type":"text","recommended":true,"isAuthor":false},
+        {"id":"nombre_sitio","label":"* Nombre del sitio","type":"text","recommended":true,"isAuthor":false},
+        {"id":"anio","label":"Fecha de publicación/actualización (año)","type":"text","recommended":false,"isAuthor":false},
+        {"id":"mes","label":"Mes de publicación/actualización","type":"text","recommended":false,"isAuthor":false},
+        {"id":"dia","label":"Día de publicación/actualización","type":"text","recommended":false,"isAuthor":false},
+        {"id":"ciudad","label":"Lugar de publicación","type":"text","recommended":false,"isAuthor":false},
+        {"id":"provincia","label":"Estado o región","type":"text","recommended":false,"isAuthor":false},
+        {"id":"pais","label":"País","type":"text","recommended":false,"isAuthor":false},
+        {"id":"editorial","label":"Entidad publicadora","type":"text","recommended":false,"isAuthor":false},
+        {"id":"anio_consulta","label":"* Año de consulta","type":"text","recommended":true,"isAuthor":false},
+        {"id":"mes_consulta","label":"Mes de consulta","type":"text","recommended":false,"isAuthor":false},
+        {"id":"dia_consulta","label":"Día de consulta","type":"text","recommended":false,"isAuthor":false},
+        {"id":"url","label":"* URL","type":"text","recommended":true,"isAuthor":false}
+      ]
+    },
+    {
+      "id": "BASE_DATOS",
+      "label": "Base de datos o conjunto de datos",
+      "fields": [
+        {"id":"autor","label":"Autor(es)","type":"text","recommended":false,"isAuthor":true},
+        {"id":"autor_corp","label":"Autor corporativo","type":"text","recommended":false,"isAuthor":false},
+        {"id":"titulo","label":"* Título del conjunto de datos","type":"text","recommended":true,"isAuthor":false},
+        {"id":"nombre_sitio","label":"Base de datos o repositorio","type":"text","recommended":false,"isAuthor":false},
+        {"id":"edicion","label":"Versión","type":"text","recommended":false,"isAuthor":false},
+        {"id":"anio","label":"* Año de publicación","type":"text","recommended":true,"isAuthor":false},
+        {"id":"editorial","label":"Publicador","type":"text","recommended":false,"isAuthor":false},
+        {"id":"doi","label":"DOI","type":"text","recommended":false,"isAuthor":false},
+        {"id":"url","label":"* URL","type":"text","recommended":true,"isAuthor":false}
+      ]
+    },
+    {
+      "id": "SOFTWARE",
+      "label": "Software o aplicación",
+      "fields": [
+        {"id":"autor","label":"Autor(es) o desarrollador(es)","type":"text","recommended":false,"isAuthor":true},
+        {"id":"autor_corp","label":"Organización desarrolladora","type":"text","recommended":false,"isAuthor":false},
+        {"id":"titulo","label":"* Nombre del software","type":"text","recommended":true,"isAuthor":false},
+        {"id":"edicion","label":"Versión","type":"text","recommended":false,"isAuthor":false},
+        {"id":"medio","label":"Tipo de recurso/plataforma","type":"text","recommended":false,"isAuthor":false},
+        {"id":"anio","label":"* Año","type":"text","recommended":true,"isAuthor":false},
+        {"id":"editorial","label":"Publicador","type":"text","recommended":false,"isAuthor":false},
+        {"id":"url","label":"URL","type":"text","recommended":false,"isAuthor":false}
+      ]
+    },
+    {
+      "id": "PATENTE",
+      "label": "Patente",
+      "fields": [
+        {"id":"autor","label":"Inventor(es)","type":"text","recommended":false,"isAuthor":true},
+        {"id":"titulo","label":"* Título de la patente","type":"text","recommended":true,"isAuthor":false},
+        {"id":"pais","label":"País u oficina de patentes","type":"text","recommended":false,"isAuthor":false},
+        {"id":"num_patente","label":"* Número de patente","type":"text","recommended":true,"isAuthor":false},
+        {"id":"anio","label":"* Año de publicación","type":"text","recommended":true,"isAuthor":false},
+        {"id":"url","label":"URL","type":"text","recommended":false,"isAuthor":false}
+      ]
+    },
+    {
+      "id": "AUDIOVISUAL",
+      "label": "Video, película o grabación",
+      "fields": [
+        {"id":"autor","label":"Autor(es), director(es) o presentador(es)","type":"text","recommended":false,"isAuthor":true},
+        {"id":"autor_corp","label":"Productora o autor corporativo","type":"text","recommended":false,"isAuthor":false},
+        {"id":"titulo","label":"* Título","type":"text","recommended":true,"isAuthor":false},
+        {"id":"medio","label":"Formato o tipo de medio","type":"text","recommended":false,"isAuthor":false},
+        {"id":"productora","label":"Productora o distribuidora","type":"text","recommended":false,"isAuthor":false},
+        {"id":"anio","label":"* Año","type":"text","recommended":true,"isAuthor":false},
+        {"id":"url","label":"URL","type":"text","recommended":false,"isAuthor":false}
+      ]
+    },
+    {
+      "id": "VARIOS",
+      "label": "Otro tipo de fuente",
+      "fields": [
+        {"id":"autor","label":"Autor(es)","type":"text","recommended":false,"isAuthor":true},
+        {"id":"autor_corp","label":"Autor corporativo","type":"text","recommended":false,"isAuthor":false},
+        {"id":"titulo","label":"* Título","type":"text","recommended":true,"isAuthor":false},
+        {"id":"titulo_pub","label":"Título de la publicación/obra contenedora","type":"text","recommended":false,"isAuthor":false},
+        {"id":"anio","label":"Año","type":"text","recommended":false,"isAuthor":false},
+        {"id":"editorial","label":"Publicador","type":"text","recommended":false,"isAuthor":false},
+        {"id":"doi","label":"DOI","type":"text","recommended":false,"isAuthor":false},
+        {"id":"url","label":"URL","type":"text","recommended":false,"isAuthor":false}
+      ]
+    }
+  ]
+}

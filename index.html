@@ -1,150 +1,230 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Generador de Citas - Mejorado</title>
-    <meta name="description" content="Herramienta para generar citas y referencias bibliográficas según diferentes normas">
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#04123b">
+  <title>Citador de trabajos de investigación</title>
+  <link rel="stylesheet" href="css/styles.css?v=24">
+  <script defer src="js/state.js?v=19"></script>
+  <script defer src="js/utils.js?v=19"></script>
+  <script defer src="js/author-editor.js?v=19"></script>
+  <script defer src="js/citation-engine.js?v=19"></script>
+  <script defer src="js/sessions.js?v=19"></script>
+  <script defer src="js/app.js?v=26"></script>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Generador de Citas y Referencias</h1>
-            <p>Herramienta completa para generar citas en texto y referencias bibliográficas según diferentes normas</p>
-        </header>
-        
-        <div class="content">
-            <section class="form-section">
-                <h2 class="section-title">
-                    <span aria-hidden="true">📝</span> Información del Documento
-                </h2>
-                <form id="citasForm" autocomplete="off">
-                    <div class="form-group">
-                        <label for="tipo">Tipo de documento:</label>
-                        <select id="tipo" required>
-                            <option value="">Selecciona tipo</option>
-                            <option value="libro">Libro</option>
-                            <option value="articulo">Artículo de revista</option>
-                            <option value="pagina">Página o sitio web</option>
-                            <option value="documento">Documento del sitio web</option>
-                            <option value="recurso">Recurso electrónico (Otro)</option>
-                        </select>
-                    </div>
-                    
-                    <div id="campos">
-                        <div class="campo autor">
-                            <label for="autor">Autor(es): <span class="info-icon" title="Separa múltiples autores con punto y coma (;)">?</span></label>
-                            <input type="text" id="autor" placeholder="Ej: Maria Rodriguez Perez; Jose Martinez Lopez" autocomplete="off">
-                        </div>
-                        <div class="campo titulo">
-                            <label for="titulo">Título del libro / artículo / recurso:</label>
-                            <input type="text" id="titulo" placeholder="Título completo del documento" autocomplete="off">
-                        </div>
-                        <div class="campo anio">
-                            <label for="anio">Año:</label>
-                            <input type="number" id="anio" placeholder="Ej: 2023" min="0" autocomplete="off">
-                        </div>
-                        <div class="campo ciudad">
-                            <label for="ciudad">Ciudad (para libros):</label>
-                            <input type="text" id="ciudad" placeholder="Ciudad de publicación" autocomplete="off">
-                        </div>
-                        <div class="campo publicado">
-                            <label for="publicado">Editorial / Publicado por:</label>
-                            <input type="text" id="publicado" placeholder="Nombre de la editorial" autocomplete="off">
-                        </div>
-                        <div class="campo revista">
-                            <label for="revista">Nombre de la revista:</label>
-                            <input type="text" id="revista" placeholder="Revista donde se publicó" autocomplete="off">
-                        </div>
-                        <div class="campo volumen">
-                            <label for="volumen">Volumen (para revista):</label>
-                            <input type="text" id="volumen" placeholder="Volumen de la revista" autocomplete="off">
-                        </div>
-                        <div class="campo numero">
-                            <label for="numero">Número/Fascículo (para revista):</label>
-                            <input type="text" id="numero" placeholder="Número de la revista" autocomplete="off">
-                        </div>
-                        <div class="campo paginas">
-                            <label for="paginas">Páginas (para revista, Ej: 12-25):</label>
-                            <input type="text" id="paginas" placeholder="Páginas del artículo" autocomplete="off">
-                        </div>
-                        <div class="campo nombrePagina">
-                            <label for="nombrePagina">Título de la página/documento específico:</label>
-                            <input type="text" id="nombrePagina" placeholder="Título de la página web" autocomplete="off">
-                        </div>
-                        <div class="campo sitioWeb">
-                            <label for="sitioWeb">Nombre del sitio web general:</label>
-                            <input type="text" id="sitioWeb" placeholder="Nombre del sitio web" autocomplete="off">
-                        </div>
-                        <div class="campo mes">
-                            <label for="mes">Mes (nombre o número):</label>
-                            <input type="text" id="mes" placeholder="Ej: mayo o 5" autocomplete="off">
-                        </div>
-                        <div class="campo dia">
-                            <label for="dia">Día:</label>
-                            <input type="number" id="dia" placeholder="Ej: 15" min="1" max="31" autocomplete="off">
-                        </div>
-                        <div class="campo url">
-                            <label for="url">URL:</label>
-                            <input type="url" id="url" placeholder="https://ejemplo.com" autocomplete="off">
-                        </div>
-                        <div class="campo estado">
-                            <label for="estado">Ciudad/Estado (para recurso electrónico):</label>
-                            <input type="text" id="estado" placeholder="Ubicación del recurso" autocomplete="off">
-                        </div>
-                        <div class="campo pais">
-                            <label for="pais">Provincia/País (para recurso electrónico):</label>
-                            <input type="text" id="pais" placeholder="País del recurso" autocomplete="off">
-                        </div>
-                        <div class="campo region">
-                            <label for="region">Región (para recurso electrónico):</label>
-                            <input type="text" id="region" placeholder="Región del recurso" autocomplete="off">
-                        </div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="norma">Norma de citación:</label>
-                        <select id="norma">
-                            <option value="apa">APA 7ª edición</option>
-                            <option value="mla">MLA 9ª edición</option>
-                            <option value="iso">ISO 690</option>
-                        </select>
-                    </div>
-                    <button type="submit" id="generarBtn">Generar Citas y Referencias</button>
-                </form>
-            </section>
-            <section class="result-section">
-                <h2 class="section-title">
-                    <span aria-hidden="true">📋</span> Resultados Generados
-                </h2>
-                <div class="result-card">
-                    <h3><span aria-hidden="true">🔖</span> Cita al Final de Párrafo</h3>
-                    <div class="result-content" id="cita"></div>
-                    <div class="btn-group">
-                        <button type="button" class="copiar-btn" data-target="cita">Copiar Cita Final</button>
-                    </div>
-                </div>
-                <div class="result-card">
-                    <h3><span aria-hidden="true">✏️</span> Cita al Inicio de Oración</h3>
-                    <div class="result-content" id="citaInicio"></div>
-                    <div class="btn-group">
-                        <button type="button" class="copiar-btn" data-target="citaInicio">Copiar Cita Inicio</button>
-                    </div>
-                </div>
-                <div class="result-card">
-                    <h3><span aria-hidden="true">📚</span> Referencia Bibliográfica</h3>
-                    <div class="result-content" id="referencia"></div>
-                    <div class="btn-group">
-                        <button type="button" class="copiar-btn" data-target="referencia">Copiar Referencia</button>
-                    </div>
-                </div>
-            </section>
-        </div>
-        <footer>
-            <p>Generador de Citas Bibliográficas soluciones universales &copy; 2023 - Herramienta para estudiantes e investigadores</p>
-        </footer>
+  <header class="app-header">
+    <div class="page-shell">
+      <h1>Citador de trabajos de investigación</h1>
+      <nav class="tabs" aria-label="Secciones principales">
+        <button id="tab-citador" class="tab-button active" type="button" role="tab" aria-selected="true" aria-controls="view-citador">Citador</button>
+        <button id="tab-admin" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="view-admin">Administrador de fuentes</button>
+      </nav>
     </div>
-    <script src="main.js"></script>
+  </header>
+
+  <section class="session-bar page-shell" aria-label="Gestión de sesión">
+    <div class="session-info">
+      <span class="session-icon" aria-hidden="true">▤</span>
+      <span>Sesión local: <strong id="session-count">0</strong> fuentes guardadas</span>
+    </div>
+    <div class="session-actions">
+      <button id="export-session" class="button button-soft-blue" type="button">Guardar sesión (.json)</button>
+      <label class="button button-soft-green file-button">
+        Cargar sesión (.json)
+        <input id="import-file" type="file" accept=".json,application/json">
+      </label>
+    </div>
+  </section>
+
+  <div id="app-status" class="page-shell status-message" role="status" aria-live="polite"></div>
+
+  <main id="view-citador" class="page-shell view">
+    <section class="selector-bar">
+      <label class="selector-group">
+        <span>Norma</span>
+        <select id="norma-select">
+          <option value="APA7">APA 7.ª edición</option>
+          <option value="HARDVARD">Harvard-UK (Cite Them Right)</option>
+          <option value="CHICAGO">Chicago 18.ª edición</option>
+          <option value="ASA">ASA 7.ª edición (2022)</option>
+          <option value="TURABIAN">Turabian 9.ª edición</option>
+          <option value="CSE">CSE 8.ª edición</option>
+          <option value="AAA">AAA (Chicago 18, autor-fecha)</option>
+          <option value="MLA">MLA 9.ª edición (2021)</option>
+        </select>
+      </label>
+      <label id="turabian-system-group" class="selector-group" hidden>
+        <span>Sistema Turabian</span>
+        <select id="turabian-system-select">
+          <option value="notes-bibliography">Notas y bibliografía</option>
+          <option value="author-date">Autor-fecha</option>
+        </select>
+      </label>
+      <label id="cse-system-group" class="selector-group" hidden>
+        <span>Sistema CSE</span>
+        <select id="cse-system-select">
+          <option value="name-year">Nombre-año</option>
+          <option value="citation-name">Nombre-cita</option>
+          <option value="citation-sequence">Cita-secuencia</option>
+        </select>
+      </label>
+      <label class="selector-group">
+        <span>Tipo de documento</span>
+        <select id="doc-type-select" aria-label="Tipo de documento"></select>
+      </label>
+      <p class="field-note">Los campos marcados con * son recomendados, no obligatorios.</p>
+    </section>
+
+    <section class="editor-grid">
+      <div class="panel form-panel">
+        <div class="panel-heading">
+          <h2>Datos de la fuente</h2>
+          <span class="small-muted">Completa los datos que tengas disponibles</span>
+        </div>
+        <div id="dynamic-form-container" class="dynamic-form" aria-live="polite">
+          <p class="empty-state">Cargando estructura de la norma…</p>
+        </div>
+      </div>
+
+      <aside class="side-column">
+        <div class="help-card">
+          <span class="help-icon" aria-hidden="true">ⓘ</span>
+          <p id="help-text-box">Selecciona o enfoca un campo para ver ayuda. Los nombres se pueden escribir directamente o organizar con «Editar».</p>
+        </div>
+
+        <section class="panel author-panel" aria-labelledby="author-panel-title">
+          <fieldset id="author-editor-controls" class="author-editor-controls" disabled>
+            <div>
+              <div class="panel-heading centered">
+                <h2 id="author-panel-title">Editar nombres</h2>
+              </div>
+              <p id="author-field-description" class="small-muted centered">Pulsa «Editar» en un campo de autor para activar este panel.</p>
+
+              <div class="author-inputs">
+                <label>Primer nombre
+                  <input id="author-fn" type="text" autocomplete="off" placeholder="Ej. Juan">
+                </label>
+                <label>Segundo nombre
+                  <input id="author-mn" type="text" autocomplete="off" placeholder="Ej. Antonio">
+                </label>
+                <label>Apellido paterno
+                  <input id="author-ln1" type="text" autocomplete="off" placeholder="Ej. Martínez">
+                </label>
+                <label>Apellido materno
+                  <input id="author-ln2" type="text" autocomplete="off" placeholder="Ej. Pérez">
+                </label>
+              </div>
+
+              <div class="author-list-layout">
+                <label class="visually-hidden" for="author-list-box">Lista de nombres</label>
+                <select id="author-list-box" size="6" aria-label="Lista de nombres"></select>
+                <div class="author-list-actions">
+                  <button id="author-add-update" class="button button-light" type="button">Agregar</button>
+                  <button id="author-move-up" class="button button-light" type="button">▲ Subir</button>
+                  <button id="author-move-down" class="button button-light" type="button">▼ Bajar</button>
+                  <button id="author-delete" class="button button-light danger-text" type="button">Borrar</button>
+                  <button id="author-edit" class="button button-light" type="button">Editar</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="author-footer">
+              <button id="author-cancel" class="button button-danger" type="button">Cancelar</button>
+              <button id="author-accept" class="button button-success" type="button">Aceptar</button>
+            </div>
+          </fieldset>
+        </section>
+      </aside>
+    </section>
+
+    <section class="preview-panel">
+      <div class="preview-grid">
+        <div class="preview-item" data-citation-preview="inicio">
+          <span id="preview-cita-inicio-label" class="preview-label">Cita al inicio</span>
+          <div id="preview-cita-inicio" class="preview-value">—</div>
+          <div class="preview-actions">
+            <button class="edit-citation-button" type="button" data-edit-citation="inicio" aria-expanded="false">Editar</button>
+            <button class="copy-button" type="button" data-copy="preview-cita-inicio" aria-label="Copiar cita al inicio" title="Copiar">Copiar</button>
+          </div>
+          <div class="citation-options" data-citation-options="inicio" hidden>
+            <label><input type="checkbox" data-citation-option="inicio" data-suppress="author"> Suprimir autor</label>
+            <label><input type="checkbox" data-citation-option="inicio" data-suppress="year"> Suprimir año</label>
+            <label><input type="checkbox" data-citation-option="inicio" data-suppress="title"> Suprimir título</label>
+          </div>
+        </div>
+        <div class="preview-item" data-citation-preview="final">
+          <span id="preview-cita-final-label" class="preview-label">Cita al final</span>
+          <div id="preview-cita-final" class="preview-value">—</div>
+          <div class="preview-actions">
+            <button class="edit-citation-button" type="button" data-edit-citation="final" aria-expanded="false">Editar</button>
+            <button class="copy-button" type="button" data-copy="preview-cita-final" aria-label="Copiar cita al final" title="Copiar">Copiar</button>
+          </div>
+          <div class="citation-options" data-citation-options="final" hidden>
+            <label><input type="checkbox" data-citation-option="final" data-suppress="author"> Suprimir autor</label>
+            <label><input type="checkbox" data-citation-option="final" data-suppress="year"> Suprimir año</label>
+            <label><input type="checkbox" data-citation-option="final" data-suppress="title"> Suprimir título</label>
+          </div>
+        </div>
+      </div>
+      <div class="preview-item reference-preview">
+        <span id="preview-referencia-label" class="preview-label">Referencia</span>
+        <div id="preview-referencia" class="reference-value">—</div>
+        <button class="copy-button" type="button" data-copy="preview-referencia" aria-label="Copiar referencia" title="Copiar">Copiar</button>
+      </div>
+    </section>
+
+    <div class="form-footer">
+      <button id="save-source" class="button button-primary button-large" type="button">＋ Agregar fuente</button>
+      <button id="cancel-edit-source" class="button button-danger" type="button" hidden>Cancelar edición</button>
+    </div>
+  </main>
+
+  <main id="view-admin" class="page-shell view hidden">
+    <section class="admin-toolbar">
+      <h2>Fuentes agregadas</h2>
+      <label class="norm-filter">
+        <span>Norma para la lista</span>
+        <select id="admin-norm-select" aria-label="Norma para la lista"></select>
+      </label>
+      <label class="search-box">
+        <span aria-hidden="true">⌕</span>
+        <input id="search-input" type="search" placeholder="Buscar por autor, título, año…">
+      </label>
+    </section>
+
+    <section class="admin-grid">
+      <div class="panel source-list-panel">
+        <div class="list-heading">
+          <label class="select-all-label">
+            <input id="select-all-checkbox" type="checkbox">
+            Seleccionar todas de esta norma
+          </label>
+          <span id="selected-count" class="small-muted">0 seleccionadas</span>
+        </div>
+        <div id="sources-list-container" class="sources-list">
+          <p class="empty-state">Todavía no hay fuentes guardadas.</p>
+        </div>
+      </div>
+
+      <section class="panel output-panel">
+        <div class="output-heading">
+          <h2 id="output-title">Listado generado</h2>
+          <button id="copy-output" class="button button-light" type="button">Copiar todo</button>
+        </div>
+        <div id="bibliography-output" class="bibliography-output">
+          <p class="empty-state">Elige una modalidad para generar el listado.</p>
+        </div>
+        <div class="output-actions">
+          <button class="button button-dark" type="button" data-generate="bibliografia">Bibliografía</button>
+          <button class="button button-primary" type="button" data-generate="referencias">Referencias</button>
+          <button class="button button-secondary" type="button" data-generate="citados">Trabajos citados</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

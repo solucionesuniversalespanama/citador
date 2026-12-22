@@ -1,0 +1,1545 @@
+{
+  "id": "CHICAGO",
+  "name": "Chicago 18.ª edición (author-date)",
+  "version": "18.0.0",
+  "formatter": "chicago",
+  "description": "Configuración independiente de Chicago Manual of Style, 18.ª edición, sistema autor-fecha.",
+  "fieldPolicy": {
+    "asteriskMeans": "recommended",
+    "requiredFields": [],
+    "missingYear": "n.d.",
+    "missingAuthor": "use-title"
+  },
+  "documentTypes": [
+    {
+      "id": "LIBRO",
+      "label": "Libro",
+      "fields": [
+        {
+          "id": "autor",
+          "label": "* Autor",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": true
+        },
+        {
+          "id": "autor_corp",
+          "label": "Autor corporativo",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "titulo",
+          "label": "* Título",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "anio",
+          "label": "* Año",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "ciudad",
+          "label": "Ciudad",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "provincia",
+          "label": "Provincia o estado",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "pais",
+          "label": "País o región",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "editorial",
+          "label": "* Editorial",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "editor",
+          "label": "Editor",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": true
+        },
+        {
+          "id": "volumen",
+          "label": "Volumen",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "num_volumenes",
+          "label": "Número de volúmenes",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "traductor",
+          "label": "Traductor",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": true
+        },
+        {
+          "id": "titulo_breve",
+          "label": "Título breve",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "numero_estandar",
+          "label": "Número estándar",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "paginas",
+          "label": "Páginas",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "edicion",
+          "label": "Edición",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "comentarios",
+          "label": "Comentarios",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "medio",
+          "label": "Medio",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "anio_consulta",
+          "label": "Año en que se realizó la consulta",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "mes_consulta",
+          "label": "Mes en que se realizó la consulta",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "dia_consulta",
+          "label": "Día en que se realizó la consulta",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "url",
+          "label": "URL",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "doi",
+          "label": "* DOI",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        }
+      ]
+    },
+    {
+      "id": "SECCIÓN DE LIBRO",
+      "label": "Sección de libro",
+      "fields": [
+        {
+          "id": "autor",
+          "label": "* Autor",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": true
+        },
+        {
+          "id": "autor_corp",
+          "label": "Autor corporativo",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "titulo",
+          "label": "* Título",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "autor_libro",
+          "label": "* Autor del libro",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": true
+        },
+        {
+          "id": "titulo_libro",
+          "label": "* Título del libro",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "anio",
+          "label": "* Año",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "paginas",
+          "label": "* Páginas",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "ciudad",
+          "label": "Ciudad",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "provincia",
+          "label": "Provincia o estado",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "pais",
+          "label": "País o región",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "editorial",
+          "label": "* Editorial",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "editor",
+          "label": "Editor",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": true
+        },
+        {
+          "id": "traductor",
+          "label": "Traductor",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": true
+        },
+        {
+          "id": "volumen",
+          "label": "Volumen",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "num_volumenes",
+          "label": "Número de volúmenes",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "num_capitulo",
+          "label": "Número de capítulo",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "titulo_breve",
+          "label": "Título breve",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "numero_estandar",
+          "label": "Número estándar",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "edicion",
+          "label": "Edición",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "comentarios",
+          "label": "Comentarios",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "medio",
+          "label": "Medio",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "anio_consulta",
+          "label": "Año en que se realizó la consulta",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "mes_consulta",
+          "label": "Mes en que se realizó la consulta",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "dia_consulta",
+          "label": "Día en que se realizó la consulta",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "url",
+          "label": "URL",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "doi",
+          "label": "DOI",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        }
+      ]
+    },
+    {
+      "id": "ARTICULO DE JOURNAL",
+      "label": "Artículo de journal",
+      "fields": [
+        {
+          "id": "autor",
+          "label": "* Autor",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": true
+        },
+        {
+          "id": "autor_corp",
+          "label": "Autor corporativo",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "titulo",
+          "label": "* Título",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "nombre_journal",
+          "label": "* Nombre de Journal",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "ciudad",
+          "label": "Ciudad",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "anio",
+          "label": "* Año",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "mes",
+          "label": "Mes",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "dia",
+          "label": "Día",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "paginas",
+          "label": "* Páginas",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "editor",
+          "label": "Editor",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": true
+        },
+        {
+          "id": "editorial",
+          "label": "Editorial",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "volumen",
+          "label": "* Volumen",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "numero",
+          "label": "* Número",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "titulo_breve",
+          "label": "Título breve",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "numero_estandar",
+          "label": "Número estándar",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "comentarios",
+          "label": "Comentarios",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "medio",
+          "label": "Medio",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "anio_consulta",
+          "label": "Año en que se realizó la consulta",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "mes_consulta",
+          "label": "Mes en que se realizó la consulta",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "dia_consulta",
+          "label": "Día en que se realizó la consulta",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "url",
+          "label": "URL",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "doi",
+          "label": "* DOI",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        }
+      ]
+    },
+    {
+      "id": "ARTICULO DE PERIÓDICO",
+      "label": "Artículo de periódico",
+      "fields": [
+        {
+          "id": "autor",
+          "label": "* Autor",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": true
+        },
+        {
+          "id": "autor_corp",
+          "label": "Autor corporativo",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "titulo",
+          "label": "* Título",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "titulo_periodico",
+          "label": "* Título del periódico",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "ciudad",
+          "label": "Ciudad",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "anio",
+          "label": "* Año",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "mes",
+          "label": "* Mes",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "dia",
+          "label": "* Día",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "paginas",
+          "label": "* Páginas",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "editor",
+          "label": "Editor",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": true
+        },
+        {
+          "id": "editorial",
+          "label": "Editorial",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "edicion",
+          "label": "Edición",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "volumen",
+          "label": "Volumen",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "numero",
+          "label": "Número",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "titulo_breve",
+          "label": "Título breve",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "numero_estandar",
+          "label": "Número estándar",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "comentarios",
+          "label": "Comentarios",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "medio",
+          "label": "Medio",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "anio_consulta",
+          "label": "Año en que se realizó la consulta",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "mes_consulta",
+          "label": "Mes en que se realizó la consulta",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "dia_consulta",
+          "label": "Día en que se realizó la consulta",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "url",
+          "label": "* URL",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "doi",
+          "label": "* DOI",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        }
+      ]
+    },
+    {
+      "id": "ACTAS DE CONFERENCIA",
+      "label": "Actas de conferencia",
+      "fields": [
+        {
+          "id": "autor",
+          "label": "* Autor",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": true
+        },
+        {
+          "id": "autor_corp",
+          "label": "Autor corporativo",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "titulo",
+          "label": "* Título",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "editor",
+          "label": "Editor",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": true
+        },
+        {
+          "id": "paginas",
+          "label": "Páginas",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "anio",
+          "label": "* Año",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "nombre_conf",
+          "label": "* Nombre de publicación de la conferencia",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "ciudad",
+          "label": "* Ciudad",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "editorial",
+          "label": "* Editorial",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "volumen",
+          "label": "Volumen",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "titulo_breve",
+          "label": "Título breve",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "numero_estandar",
+          "label": "Número estándar",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "comentarios",
+          "label": "Comentarios",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "medio",
+          "label": "Medio",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "url",
+          "label": "* URL",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "doi",
+          "label": "* DOI",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        }
+      ]
+    },
+    {
+      "id": "INFORME",
+      "label": "Informe",
+      "fields": [
+        {
+          "id": "autor",
+          "label": "* Autor",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": true
+        },
+        {
+          "id": "autor_corp",
+          "label": "Autor corporativo",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "titulo",
+          "label": "* Título",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "anio",
+          "label": "* Año",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "departamento",
+          "label": "Departamento",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "institucion",
+          "label": "Institución",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "editorial",
+          "label": "* Editorial",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "ciudad",
+          "label": "Ciudad",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "paginas",
+          "label": "Páginas",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "tipo_informe",
+          "label": "Tipo de informe",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "url",
+          "label": "URL",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "doi",
+          "label": "DOI",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        }
+      ]
+    },
+    {
+      "id": "SITIO WEB",
+      "label": "Sitio web",
+      "fields": [
+        {
+          "id": "autor",
+          "label": "* Autor",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": true
+        },
+        {
+          "id": "autor_corp",
+          "label": "Autor corporativo",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "nombre_sitio",
+          "label": "* Nombre del sitio web",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "titulo",
+          "label": "Título del artículo/página",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "editor",
+          "label": "Editor",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": true
+        },
+        {
+          "id": "productora",
+          "label": "Productora",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "anio",
+          "label": "* Año",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "mes",
+          "label": "* Mes",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "dia",
+          "label": "* Día",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "anio_consulta",
+          "label": "Año de consulta",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "mes_consulta",
+          "label": "Mes de consulta",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "dia_consulta",
+          "label": "Día de consulta",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "url",
+          "label": "* URL",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        }
+      ]
+    },
+    {
+      "id": "DOCUMENTO DE SITIO WEB",
+      "label": "Documento de sitio web",
+      "fields": [
+        {
+          "id": "autor",
+          "label": "* Autor",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": true
+        },
+        {
+          "id": "autor_corp",
+          "label": "Autor corporativo",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "titulo",
+          "label": "* Título del documento",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "nombre_sitio",
+          "label": "* Nombre del sitio web",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "anio",
+          "label": "* Año",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "mes",
+          "label": "* Mes",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "dia",
+          "label": "* Día",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "url",
+          "label": "* URL",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "doi",
+          "label": "DOI",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        }
+      ]
+    },
+    {
+      "id": "MEDIOS ELECTRÓNICOS",
+      "label": "Medios electrónicos",
+      "fields": [
+        {
+          "id": "autor",
+          "label": "* Autor",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": true
+        },
+        {
+          "id": "autor_corp",
+          "label": "Autor corporativo",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "titulo",
+          "label": "* Título",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "titulo_pub",
+          "label": "Título de la publicación",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "ciudad",
+          "label": "* Ciudad",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "editorial",
+          "label": "Editorial",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "anio",
+          "label": "* Año",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "mes",
+          "label": "* Mes",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "dia",
+          "label": "* Día",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "url",
+          "label": "* URL",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "doi",
+          "label": "DOI",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        }
+      ]
+    },
+    {
+      "id": "ARTE",
+      "label": "Arte",
+      "fields": [
+        {
+          "id": "autor",
+          "label": "* Artista",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": true
+        },
+        {
+          "id": "titulo",
+          "label": "* Título",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "institucion",
+          "label": "* Institución / Museo",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "ciudad",
+          "label": "* Ciudad",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "anio",
+          "label": "Año",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "medio",
+          "label": "Medio / Técnica",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "url",
+          "label": "URL",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        }
+      ]
+    },
+    {
+      "id": "GRABACIÓN DE SONIDO",
+      "label": "Grabación de sonido",
+      "fields": [
+        {
+          "id": "autor",
+          "label": "* Compositor / Artista",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": true
+        },
+        {
+          "id": "titulo",
+          "label": "* Título de la canción",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "titulo_album",
+          "label": "Título del álbum",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "productora",
+          "label": "Sello discográfico / Productora",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "anio",
+          "label": "* Año",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "medio",
+          "label": "Medio (CD, LP, Streaming)",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "url",
+          "label": "URL",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        }
+      ]
+    },
+    {
+      "id": "FUNCIÓN",
+      "label": "Función",
+      "fields": [
+        {
+          "id": "titulo",
+          "label": "* Título de la obra",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "escritor",
+          "label": "* Escritor / Dramaturgo",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": true
+        },
+        {
+          "id": "director",
+          "label": "Director",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": true
+        },
+        {
+          "id": "teatro",
+          "label": "* Teatro / Lugar",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "ciudad",
+          "label": "* Ciudad",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "anio",
+          "label": "* Año",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        }
+      ]
+    },
+    {
+      "id": "PELÍCULA",
+      "label": "Película",
+      "fields": [
+        {
+          "id": "titulo",
+          "label": "* Título de la película",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "autor",
+          "label": "* Director",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": true
+        },
+        {
+          "id": "distribuidora",
+          "label": "Distribuidora / Estudio",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "anio",
+          "label": "* Año",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "medio",
+          "label": "Medio / Formato",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        }
+      ]
+    },
+    {
+      "id": "ENTREVISTA",
+      "label": "Entrevista",
+      "fields": [
+        {
+          "id": "autor",
+          "label": "* Entrevistado",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": true
+        },
+        {
+          "id": "titulo",
+          "label": "* Título de la entrevista",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "entrevistador",
+          "label": "* Entrevistador",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": true
+        },
+        {
+          "id": "anio",
+          "label": "* Año",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "mes",
+          "label": "* Mes",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "dia",
+          "label": "* Día",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "medio",
+          "label": "Medio / Programa",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        }
+      ]
+    },
+    {
+      "id": "PATENTE",
+      "label": "Patente",
+      "fields": [
+        {
+          "id": "autor",
+          "label": "* Inventor",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": true
+        },
+        {
+          "id": "titulo",
+          "label": "Título de la patente",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "num_patente",
+          "label": "* Número de patente",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "pais",
+          "label": "* País o región",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "anio",
+          "label": "* Año",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        }
+      ]
+    },
+    {
+      "id": "CASO",
+      "label": "Caso",
+      "fields": [
+        {
+          "id": "titulo",
+          "label": "* Título del caso",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "num_caso",
+          "label": "* Número de caso",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "tribunal",
+          "label": "* Tribunal",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "anio",
+          "label": "* Año",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        }
+      ]
+    },
+    {
+      "id": "VARIOS",
+      "label": "Varios",
+      "fields": [
+        {
+          "id": "autor",
+          "label": "* Autor",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": true
+        },
+        {
+          "id": "autor_corp",
+          "label": "Autor corporativo",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        },
+        {
+          "id": "titulo",
+          "label": "* Título",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "titulo_pub",
+          "label": "* Título de la publicación",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "anio",
+          "label": "* Año",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "ciudad",
+          "label": "* Ciudad",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "editorial",
+          "label": "* Editorial",
+          "type": "text",
+          "recommended": true,
+          "isAuthor": false
+        },
+        {
+          "id": "url",
+          "label": "URL",
+          "type": "text",
+          "recommended": false,
+          "isAuthor": false
+        }
+      ]
+    }
+  ]
+}
