@@ -2,7 +2,9 @@
   const C = global.Citador = global.Citador || {};
   const U = C.Utils;
   const STORAGE_KEY = "citador-investigacion-session-v2";
-  const SESSION_VERSION = 2;
+  const APP_ID = "citador-trabajos-investigacion";
+  const SESSION_VERSION = 3;
+  const NORMS = new Set(["AAA", "APA7", "ASA", "CHICAGO", "CSE", "HARDVARD", "MLA", "TURABIAN"]);
 
   function normalizeData(input) {
     const output = {};
@@ -46,17 +48,146 @@
   }
 
   function normalizeSources(raw) {
-    const list = Array.isArray(raw) ? raw : [];
-    return list.map(normalizeSource).filter(Boolean);
+    if (!Array.isArray(raw)) throw new Error("La sesión no contiene una lista válida de fuentes.");
+    const sources = raw.map(normalizeSource);
+    if (sources.some(source => !source)) {
+      throw new Error("El archivo contiene una fuente con estructura inválida.");
+    }
+    return sources;
   }
 
-  function saveLocal(sources) {
+  function normalizePerson(person) {
+    return {
+      fn: U.clean(person && person.fn),
+      mn: U.clean(person && person.mn),
+      ln1: U.clean(person && person.ln1),
+      ln2: U.clean(person && person.ln2)
+    };
+  }
+
+  function normalizeDraft(draft) {
+    if (!draft || typeof draft !== "object" || Array.isArray(draft)) {
+      throw new Error("El borrador tiene una estructura inválida.");
+    }
+    if (draft.fields != null && (typeof draft.fields !== "object" || Array.isArray(draft.fields))) {
+      throw new Error("El borrador contiene campos con estructura inválida.");
+    }
+    if (draft.authors != null && (typeof draft.authors !== "object" || Array.isArray(draft.authors))) {
+      throw new Error("El borrador contiene autores con estructura inválida.");
+    }
+    if (draft.personalAuthorData != null
+      && (typeof draft.personalAuthorData !== "object" || Array.isArray(draft.personalAuthorData))) {
+      throw new Error("El borrador contiene datos de autor con estructura inválida.");
+    }
+    const fields = normalizeData(draft.fields);
+    const authorData = normalizeData({ _authors: draft.authors || {} });
+    const personal = draft.personalAuthorData && typeof draft.personalAuthorData === "object"
+      ? {
+        fields: String(draft.personalAuthorData.fields || ""),
+        authors: Array.isArray(draft.personalAuthorData.authors)
+          ? draft.personalAuthorData.authors.map(normalizePerson)
+          : []
+      }
+      : null;
+    return {
+      fields,
+      authors: authorData._authors || {},
+      corporateAuthor: Boolean(draft.corporateAuthor),
+      ...(personal ? { personalAuthorData: personal } : {})
+    };
+  }
+
+  function normalizeAuthorEditor(editor) {
+    if (editor == null) return null;
+    if (!editor || typeof editor !== "object" || Array.isArray(editor)
+      || typeof editor.fieldId !== "string" || typeof editor.label !== "string"
+      || !Array.isArray(editor.working)) {
+      throw new Error("El editor de nombres tiene una estructura inválida.");
+    }
+    const inputs = editor.inputs && typeof editor.inputs === "object" ? editor.inputs : {};
+    return {
+      fieldId: editor.fieldId,
+      label: editor.label,
+      working: editor.working.map(normalizePerson),
+      editingIndex: Number.isInteger(editor.editingIndex) ? editor.editingIndex : null,
+      inputs: {
+        fn: U.clean(inputs.fn),
+        mn: U.clean(inputs.mn),
+        ln1: U.clean(inputs.ln1),
+        ln2: U.clean(inputs.ln2)
+      }
+    };
+  }
+
+  function normalizeDocument(input) {
+    const legacyArray = Array.isArray(input);
+    if (!legacyArray && (!input || typeof input !== "object")) {
+      throw new Error("La estructura del archivo no es una sesión reconocible.");
+    }
+    if (!legacyArray && input.app && input.app !== APP_ID) {
+      throw new Error("El archivo no pertenece a esta aplicación.");
+    }
+    const rawSources = legacyArray ? input : input.sources;
+    const sources = normalizeSources(rawSources);
+    const document = {
+      app: APP_ID,
+      version: SESSION_VERSION,
+      sources,
+      currentNormId: "APA7",
+      currentDocType: null,
+      turabianSystem: "notes-bibliography",
+      cseSystem: "citation-sequence",
+      drafts: {},
+      authorEditor: null,
+      citationOptions: {
+        inicio: { author: false, year: false, title: false },
+        final: { author: false, year: false, title: false }
+      },
+      editingSourceId: null
+    };
+    if (legacyArray) return document;
+
+    const normId = String(input.currentNormId || "APA7").toUpperCase();
+    if (!NORMS.has(normId)) throw new Error("El archivo contiene una norma no reconocida.");
+    document.currentNormId = normId;
+    document.currentDocType = typeof input.currentDocType === "string" ? input.currentDocType : null;
+    document.turabianSystem = input.turabianSystem === "author-date" ? "author-date" : "notes-bibliography";
+    document.cseSystem = ["name-year", "citation-name", "citation-sequence"].includes(input.cseSystem)
+      ? input.cseSystem
+      : "citation-sequence";
+    if (input.drafts != null) {
+      if (typeof input.drafts !== "object" || Array.isArray(input.drafts)) {
+        throw new Error("El archivo contiene borradores con estructura inválida.");
+      }
+      Object.keys(input.drafts).forEach(key => {
+        document.drafts[key] = normalizeDraft(input.drafts[key]);
+      });
+    }
+    document.authorEditor = normalizeAuthorEditor(input.authorEditor);
+    if (input.citationOptions != null
+      && (typeof input.citationOptions !== "object" || Array.isArray(input.citationOptions))) {
+      throw new Error("El archivo contiene opciones de cita con estructura inválida.");
+    }
+    if (input.citationOptions) {
+      ["inicio", "final"].forEach(type => {
+        const options = input.citationOptions[type];
+        if (!options || typeof options !== "object") return;
+        ["author", "year", "title"].forEach(field => {
+          document.citationOptions[type][field] = options[field] === true;
+        });
+      });
+    }
+    document.editingSourceId = typeof input.editingSourceId === "string" ? input.editingSourceId : null;
+    return document;
+  }
+
+  function saveLocal(document) {
     try {
-      const normalized = normalizeSources(sources);
+      const normalized = normalizeDocument(document);
       global.localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
       return true;
     } catch (error) {
-      U.showToast("No se pudo guardar la sesión en este navegador.");
+      U.showToast("No se pudo guardar el borrador local. Exporta una copia de respaldo.");
       return false;
     }
   }
@@ -64,65 +195,84 @@
   function loadLocal() {
     try {
       const raw = global.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return [];
-      return normalizeSources(JSON.parse(raw));
+      return raw ? normalizeDocument(JSON.parse(raw)) : null;
     } catch (error) {
-      return [];
+      U.showToast("No se pudo recuperar el borrador local. Puedes importar una copia JSON.");
+      return null;
     }
   }
 
-  function exportSession(sources) {
-    if (!sources.length) {
-      U.showToast("No hay fuentes guardadas para exportar.");
-      return;
+  function clearLocal() {
+    try {
+      global.localStorage.removeItem(STORAGE_KEY);
+      return true;
+    } catch (error) {
+      U.showToast("No se pudo limpiar el borrador local.");
+      return false;
     }
-    const payload = {
-      app: "citador-trabajos-investigacion",
-      version: SESSION_VERSION,
-      exportedAt: new Date().toISOString(),
-      sources
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+  }
+
+  function serialize(document) {
+    const normalized = normalizeDocument(document);
+    return JSON.stringify({ ...normalized, exportedAt: new Date().toISOString() }, null, 2);
+  }
+
+  function exportDocument(document) {
+    const blob = new Blob([serialize(document)], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
+    const anchor = global.document.createElement("a");
     anchor.href = url;
     const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-    anchor.download = `citador_sesion_${stamp}.json`;
-    document.body.appendChild(anchor);
+    anchor.download = `citador_respaldo_${stamp}.json`;
+    global.document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    U.showToast("Sesión descargada en formato JSON.");
+    global.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  async function importSession(file) {
+  async function importDocument(file) {
     if (!file) return null;
     let parsed;
     try {
-      let text;
-      if (typeof file.text === "function") {
-        text = await file.text();
-      } else {
-        text = await new Promise((resolve, reject) => {
+      const text = typeof file.text === "function"
+        ? await file.text()
+        : await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(String(reader.result || ""));
           reader.onerror = () => reject(reader.error);
           reader.readAsText(file);
         });
-      }
       parsed = JSON.parse(text);
     } catch (error) {
       throw new Error("El archivo no contiene un JSON válido.");
     }
-    // Compatibilidad: también acepta el arreglo plano exportado por la primera versión.
-    const rawSources = Array.isArray(parsed) ? parsed : parsed && Array.isArray(parsed.sources) ? parsed.sources : null;
-    if (!rawSources) throw new Error("La estructura del archivo no es una sesión reconocible.");
-    const normalized = normalizeSources(rawSources);
-    if (rawSources.length && !normalized.length) {
-      throw new Error("No se encontraron fuentes válidas dentro de la sesión.");
-    }
-    return normalized;
+    return normalizeDocument(parsed);
   }
 
-  C.Sessions = { saveLocal, loadLocal, exportSession, importSession, normalizeSources };
+  async function writeFile(handle, document) {
+    const writable = await handle.createWritable();
+    try {
+      await writable.write(serialize(document));
+      await writable.close();
+    } catch (error) {
+      await writable.abort();
+      throw error;
+    }
+  }
+
+  function comparable(document) {
+    const normalized = normalizeDocument(document);
+    return JSON.stringify(normalized);
+  }
+
+  C.Sessions = {
+    clearLocal,
+    comparable,
+    exportDocument,
+    importDocument,
+    loadLocal,
+    normalizeDocument,
+    saveLocal,
+    writeFile
+  };
 })(window);

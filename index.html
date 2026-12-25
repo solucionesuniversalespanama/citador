@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#04123b">
   <title>Citador de trabajos de investigación</title>
-  <link rel="stylesheet" href="css/styles.css?v=25">
-  <script defer src="js/state.js?v=19"></script>
+  <link rel="stylesheet" href="css/styles.css?v=30">
+  <script defer src="js/state.js?v=20"></script>
   <script defer src="js/utils.js?v=19"></script>
-  <script defer src="js/author-editor.js?v=19"></script>
+  <script defer src="js/author-editor.js?v=21"></script>
   <script defer src="js/citation-engine.js?v=19"></script>
-  <script defer src="js/sessions.js?v=19"></script>
-  <script defer src="js/app.js?v=26"></script>
+  <script defer src="js/sessions.js?v=21"></script>
+  <script defer src="js/app.js?v=37"></script>
 </head>
 <body>
   <header class="app-header">
@@ -28,15 +28,29 @@
     <div class="session-info">
       <span class="session-icon" aria-hidden="true">▤</span>
       <span>Sesión local: <strong id="session-count">0</strong> fuentes guardadas</span>
+      <span id="save-status" class="save-status" role="status" aria-live="polite">Borrador local</span>
     </div>
     <div class="session-actions">
-      <button id="export-session" class="button button-soft-blue" type="button">Guardar sesión (.json)</button>
+      <button id="export-session" class="button button-soft-blue" type="button">Exportar respaldo</button>
       <label class="button button-soft-green file-button">
-        Cargar sesión (.json)
+        Cargar archivo
         <input id="import-file" type="file" accept=".json,application/json">
       </label>
+      <button id="link-file" class="button button-soft-blue" type="button">Vincular archivo</button>
+      <button id="clear-local-draft" class="button button-light" type="button">Limpiar borrador local</button>
     </div>
   </section>
+
+  <section id="draft-conflict" class="page-shell draft-conflict" role="status" aria-live="polite" hidden>
+    <span>Hay un borrador local distinto al archivo cargado.</span>
+    <div>
+      <button id="restore-local-draft" class="button button-light" type="button">Restaurar borrador local</button>
+      <button id="discard-local-draft" class="button button-danger" type="button">Descartar borrador local</button>
+    </div>
+  </section>
+  <p id="multi-tab-warning" class="page-shell multi-tab-warning" role="status" aria-live="polite" hidden>
+    Este documento también está abierto en otra pestaña.
+  </p>
 
   <div id="app-status" class="page-shell status-message" role="status" aria-live="polite"></div>
 

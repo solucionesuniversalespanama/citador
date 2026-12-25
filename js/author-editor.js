@@ -59,6 +59,31 @@
     renderList();
   }
 
+  function restore(savedEditor) {
+    const controls = $("author-editor-controls");
+    const fieldInput = savedEditor && document.getElementById(`field-${savedEditor.fieldId}`);
+    if (fieldInput && fieldInput.disabled) {
+      closeEditor();
+      return;
+    }
+    if (!savedEditor) {
+      closeEditor();
+      return;
+    }
+    S.authorEditor = U.clone(savedEditor);
+    controls.disabled = false;
+    $("author-panel-title").textContent = `Editar ${S.authorEditor.label.toLocaleLowerCase("es")}`;
+    $("author-field-description").textContent = "Agrega nombres y ordénalos como deben aparecer en la referencia.";
+    $("help-text-box").textContent = `Editando: ${S.authorEditor.label}. Pulsa «Aceptar» para aplicar los cambios al formulario o «Cancelar» para descartarlos.`;
+    const inputs = S.authorEditor.inputs || {};
+    $("author-fn").value = inputs.fn || "";
+    $("author-mn").value = inputs.mn || "";
+    $("author-ln1").value = inputs.ln1 || "";
+    $("author-ln2").value = inputs.ln2 || "";
+    $("author-add-update").textContent = S.authorEditor.editingIndex == null ? "Agregar" : "Guardar cambios";
+    renderList(S.authorEditor.editingIndex);
+  }
+
   function syncDirectInput(people) {
     const editor = S.authorEditor;
     if (!editor) return;
@@ -67,6 +92,22 @@
     clearInputs();
     $("author-add-update").textContent = "Agregar";
     renderList();
+  }
+
+  function closeEditor(helpText) {
+    S.authorEditor = null;
+    $("author-editor-controls").disabled = true;
+    clearInputs();
+    renderList();
+    $("author-panel-title").textContent = "Editar nombres";
+    $("author-field-description").textContent = "Pulsa «Editar» en un campo de autor para activar este panel.";
+    $("help-text-box").textContent = helpText
+      || "Puedes escribir nombres directamente en su campo; pulsa «Editar» para organizarlos.";
+    $("author-add-update").textContent = "Agregar";
+  }
+
+  function closeForField(fieldId) {
+    if (S.authorEditor && S.authorEditor.fieldId === fieldId) closeEditor();
   }
 
   function addOrUpdate() {
@@ -136,45 +177,33 @@
   }
 
   function accept() {
-    let editor = S.authorEditor;
+    const editor = S.authorEditor;
     if (!editor) {
       U.showToast("No hay un campo de autor en edición.");
       return;
     }
-    // Si el usuario escribió un nombre y pulsa Aceptar directamente, se incorpora
-    // antes de confirmar la lista para evitar perder ese último dato.
     const pending = readInputs();
-    if ([pending.fn, pending.mn, pending.ln1, pending.ln2].some(value => value)) {
-      addOrUpdate();
-      editor = S.authorEditor;
+    const people = U.clone(editor.working);
+    if ([pending.fn, pending.mn, pending.ln1, pending.ln2].some(Boolean)) {
+      if (editor.editingIndex != null && people[editor.editingIndex]) {
+        people[editor.editingIndex] = pending;
+      } else {
+        people.push(pending);
+      }
     }
     const fieldId = editor.fieldId;
-    S.currentDraft.authors[fieldId] = U.clone(editor.working);
-    S.currentDraft.fields[fieldId] = editor.working.map(U.authorStorage).filter(Boolean).join("; ");
+    S.currentDraft.authors[fieldId] = people;
+    S.currentDraft.fields[fieldId] = people.map(U.authorStorage).filter(Boolean).join("; ");
     const input = document.getElementById(`field-${fieldId}`);
     if (input) input.value = S.currentDraft.fields[fieldId];
-    S.authorEditor = null;
-    $("author-editor-controls").disabled = true;
-    clearInputs();
-    renderList();
-    $("author-panel-title").textContent = "Editar nombres";
-    $("author-field-description").textContent = "Pulsa «Editar» en un campo de autor para activar este panel.";
-    $("help-text-box").textContent = "Puedes escribir nombres directamente en su campo; pulsa «Editar» para organizarlos.";
-    $("author-add-update").textContent = "Agregar";
+    closeEditor();
     if (C.App) C.App.updatePreviews();
     U.showToast("Nombres aplicados al formulario.");
   }
 
   function cancel() {
     if (!S.authorEditor) return;
-    S.authorEditor = null;
-    $("author-editor-controls").disabled = true;
-    clearInputs();
-    renderList();
-    $("author-panel-title").textContent = "Editar nombres";
-    $("author-field-description").textContent = "Pulsa «Editar» en un campo de autor para activar este panel.";
-    $("help-text-box").textContent = "Se cancelaron los cambios hechos en el panel. El texto escrito directamente en el campo se conserva.";
-    $("author-add-update").textContent = "Agregar";
+    closeEditor("Se cancelaron los cambios hechos en el panel. El texto escrito directamente en el campo se conserva.");
     U.showToast("Edición cancelada.");
   }
 
@@ -195,5 +224,5 @@
     });
   }
 
-  C.AuthorEditor = { open, bind, accept, cancel, syncDirectInput };
+  C.AuthorEditor = { open, bind, accept, cancel, restore, syncDirectInput, closeForField };
 })(window);

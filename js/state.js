@@ -16,6 +16,16 @@
       inicio: { author: false, year: false, title: false },
       final: { author: false, year: false, title: false }
     },
-    toastTimer: null
+    toastTimer: null,
+    autoSaveTimer: null,
+    fileHandle: null,
+    fileName: "",
+    fileWritePromise: Promise.resolve(),
+    fileBaseline: null,
+    changesEnArchivo: false,
+    pendingLocalDraft: null,
+    broadcastChannel: null,
+    tabId: null,
+    openTabs: new Set()
   };
 })(window);

@@ -42,7 +42,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   outline: 3px solid rgba(4, 18, 59, .25);
   outline-offset: 2px;
 }
-.page-shell { width: min(1180px, calc(100% - 32px)); margin-inline: auto; }
+.page-shell { width: min(1600px, calc(100% - 32px)); margin-inline: auto; }
 .app-header {
   padding: 20px 0 14px;
   background: linear-gradient(120deg, var(--navy), #10285f);
@@ -92,10 +92,42 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   box-shadow: 0 2px 8px rgba(4, 18, 59, .04);
 }
 .session-info, .session-actions { display: flex; align-items: center; gap: 10px; }
-.session-info { color: var(--muted); font-weight: 650; }
+.session-info { color: var(--muted); font-weight: 650; flex-wrap: wrap; }
 .session-info strong { color: var(--navy); }
 .session-icon { color: var(--blue); font-size: 1.2rem; }
 .session-actions { flex-wrap: wrap; justify-content: flex-end; }
+.save-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--navy);
+  font-size: .76rem;
+  font-weight: 800;
+}
+.draft-conflict, .multi-tab-warning {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(180, 35, 50, .22);
+  border-radius: 10px;
+  background: rgba(180, 35, 50, .06);
+  color: var(--ink);
+  font-size: .84rem;
+}
+.draft-conflict > div { display: flex; flex-wrap: wrap; gap: 7px; }
+.draft-conflict .button { min-height: 40px; }
+.multi-tab-warning {
+  justify-content: flex-start;
+  border-color: rgba(24, 51, 111, .18);
+  background: var(--blue-soft);
+  color: var(--navy);
+}
 .button {
   display: inline-flex;
   align-items: center;
@@ -351,6 +383,26 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .source-content { min-width: 0; color: var(--ink); font-family: Georgia, "Times New Roman", serif; font-size: .82rem; line-height: 1.45; overflow-wrap: anywhere; }
 .source-type { display: inline-block; margin: 0 5px 3px 0; color: var(--blue); font-family: "Segoe UI", sans-serif; font-size: .7rem; font-weight: 850; text-transform: uppercase; }
 .source-actions { display: flex; align-items: center; gap: 4px; }
+.view-source-citation {
+  padding: 4px 6px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--blue-strong); font-size: .75rem; font-weight: 800;
+}
+.view-source-citation:hover { background: var(--blue-soft); }
+.source-citation-details {
+  grid-column: 1 / -1; display: grid; gap: 8px; padding: 11px;
+  border-radius: 8px; background: rgba(4, 18, 59, .045);
+}
+.source-citation-details[hidden] { display: none; }
+.source-citation-heading { color: var(--navy); font-size: .82rem; }
+.source-citation-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 2px 10px;
+}
+.source-citation-label {
+  grid-column: 1 / -1; color: var(--muted); font-family: "Segoe UI", sans-serif;
+  font-size: .72rem; font-weight: 800;
+}
+.source-citation-value { grid-column: 1; color: var(--ink); overflow-wrap: anywhere; }
+.source-citation-copy { grid-column: 2; grid-row: 2; }
 .edit-source {
   padding: 4px 6px; border: 0; border-radius: 6px; background: transparent;
   color: var(--navy); font-size: .75rem; font-weight: 800;
@@ -416,6 +468,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .session-actions { justify-content: stretch; }
   .session-actions { display: grid; grid-template-columns: 1fr 1fr; }
   .session-actions .button { width: 100%; min-height: 44px; text-align: center; }
+  .draft-conflict { align-items: stretch; flex-direction: column; }
+  .draft-conflict > div { display: grid; grid-template-columns: 1fr 1fr; }
+  .draft-conflict .button { min-height: 44px; }
   .selector-bar { align-items: stretch; padding: 12px; }
   .selector-group { align-items: stretch; flex-direction: column; gap: 5px; }
   .selector-group select {
@@ -510,7 +565,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .source-actions {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .source-actions button {
     min-height: 44px;
@@ -528,6 +583,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 @media (max-width: 480px) {
   .session-actions { grid-template-columns: 1fr; }
+  .draft-conflict > div { grid-template-columns: 1fr; }
   .author-inputs { grid-template-columns: 1fr; }
   .author-inputs label { margin: 0; }
   .panel-heading {
@@ -551,6 +607,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 @media (max-width: 350px) {
   .page-shell { width: calc(100% - 16px); }
+  .form-footer { margin-inline: -8px; }
   .tabs { gap: 3px; padding: 4px; }
   .tab-button { font-size: .66rem; }
   .author-list-actions { grid-template-columns: 1fr; }

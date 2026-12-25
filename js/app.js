@@ -18,7 +18,309 @@
     return { ...draft.fields, _authors: U.clone(draft.authors || {}) };
   }
 
-  function transferDraftToCurrentNorm(previousDraft) {
+  function captureDocument() {
+    return C.Sessions.normalizeDocument({
+      app: "citador-trabajos-investigacion",
+      version: 3,
+      sources: S.sources,
+      currentNormId: S.currentNormId,
+      currentDocType: S.currentDocType,
+      turabianSystem: S.turabianSystem,
+      cseSystem: S.cseSystem,
+      drafts: S.drafts,
+      authorEditor: S.authorEditor ? {
+        ...S.authorEditor,
+        inputs: {
+          fn: $("author-fn").value,
+          mn: $("author-mn").value,
+          ln1: $("author-ln1").value,
+          ln2: $("author-ln2").value
+        }
+      } : null,
+      citationOptions: S.citationOptions,
+      editingSourceId: S.editingSourceId
+    });
+  }
+
+  function updateSaveStatus(text) {
+    const status = $("save-status");
+    if (status) status.textContent = text;
+  }
+
+  function updateFileDirtyState() {
+    S.changesEnArchivo = S.fileBaseline == null
+      || C.Sessions.comparable(captureDocument()) !== S.fileBaseline;
+  }
+
+  function scheduleAutoSave() {
+    updateFileDirtyState();
+    updateSaveStatus("Guardando…");
+    clearTimeout(S.autoSaveTimer);
+    S.autoSaveTimer = setTimeout(() => {
+      if (S.pendingLocalDraft) {
+        updateSaveStatus("Borrador local");
+        return;
+      }
+      const snapshot = captureDocument();
+      if (!C.Sessions.saveLocal(snapshot)) {
+        updateSaveStatus("Sin exportar");
+        return;
+      }
+      if (!S.fileHandle) {
+        updateSaveStatus(S.changesEnArchivo ? "Sin exportar" : "Borrador local");
+        return;
+      }
+
+      const handle = S.fileHandle;
+      S.fileWritePromise = S.fileWritePromise.then(async () => {
+        if (S.fileHandle !== handle) return;
+        try {
+          await C.Sessions.writeFile(handle, snapshot);
+          S.fileBaseline = C.Sessions.comparable(snapshot);
+          updateFileDirtyState();
+          updateSaveStatus(S.changesEnArchivo ? "Sin exportar" : `Vinculado a ${S.fileName}`);
+        } catch (error) {
+          updateSaveStatus("Sin exportar");
+          U.showToast("No se pudo actualizar el archivo vinculado. Exporta una copia de respaldo.");
+        }
+      });
+    }, 500);
+  }
+
+  function applyDocument(sessionDocument) {
+    const normalized = C.Sessions.normalizeDocument(sessionDocument);
+    S.sources = normalized.sources;
+    S.currentNormId = normalized.currentNormId;
+    S.currentDocType = normalized.currentDocType;
+    S.turabianSystem = normalized.turabianSystem;
+    S.cseSystem = normalized.cseSystem;
+    S.drafts = normalized.drafts;
+    S.authorEditor = normalized.authorEditor;
+    S.citationOptions = normalized.citationOptions;
+    S.editingSourceId = normalized.editingSourceId;
+    S.currentDraft = S.drafts[draftKey(S.currentNormId, S.currentDocType)] || { fields: {}, authors: {} };
+    $("norma-select").value = S.currentNormId;
+    $("turabian-system-select").value = S.turabianSystem;
+    $("cse-system-select").value = S.cseSystem;
+    global.document.querySelectorAll("[data-citation-option]").forEach(input => {
+      const type = input.dataset.citationOption;
+      const field = input.dataset.suppress;
+      input.checked = Boolean(S.citationOptions[type] && S.citationOptions[type][field]);
+    });
+    updateSessionCounter();
+  }
+
+  async function loadDocumentIntoInterface(document) {
+    applyDocument(document);
+    const savedAuthorEditor = S.authorEditor;
+    S.authorEditor = null;
+    const loaded = await loadNorm(S.currentNormId);
+    if (loaded) {
+      S.authorEditor = savedAuthorEditor;
+      $("doc-type-select").value = S.currentDocType || $("doc-type-select").value;
+      S.currentDocType = $("doc-type-select").value;
+      S.currentDraft = S.drafts[draftKey(S.currentNormId, S.currentDocType)] || { fields: {}, authors: {} };
+      renderForm();
+      C.AuthorEditor.restore(S.authorEditor);
+      renderAdminList();
+    }
+    return loaded;
+  }
+
+  function showDraftConflict(show) {
+    $("draft-conflict").hidden = !show;
+  }
+
+  function setFileBaseline(document) {
+    S.fileBaseline = C.Sessions.comparable(document);
+    S.changesEnArchivo = false;
+  }
+
+  function clearLinkedFile() {
+    S.fileHandle = null;
+    S.fileName = "";
+  }
+
+  async function exportBackup() {
+    try {
+      const snapshot = captureDocument();
+      clearTimeout(S.autoSaveTimer);
+      C.Sessions.saveLocal(snapshot);
+      C.Sessions.exportDocument(snapshot);
+      setFileBaseline(snapshot);
+      updateSaveStatus("Borrador local");
+      U.showToast("Respaldo descargado correctamente.");
+    } catch (error) {
+      U.showToast(error.message || "No se pudo exportar el respaldo.");
+    }
+  }
+
+  async function saveDocumentNow() {
+    clearTimeout(S.autoSaveTimer);
+    const snapshot = captureDocument();
+    if (!C.Sessions.saveLocal(snapshot)) return;
+    if (!S.fileHandle) {
+      await exportBackup();
+      return;
+    }
+    try {
+      await C.Sessions.writeFile(S.fileHandle, snapshot);
+      setFileBaseline(snapshot);
+      updateSaveStatus(`Vinculado a ${S.fileName}`);
+      U.showToast("Documento guardado en el archivo vinculado.");
+    } catch (error) {
+      updateSaveStatus("Sin exportar");
+      U.showToast("No se pudo guardar el archivo vinculado. Exporta un respaldo.");
+    }
+  }
+
+  async function linkFile() {
+    if (typeof global.showSaveFilePicker !== "function") {
+      await exportBackup();
+      U.showToast("Este navegador no admite archivos vinculados; se descargó un respaldo.");
+      return;
+    }
+    try {
+      const handle = await global.showSaveFilePicker({
+        suggestedName: "citador_sesion.json",
+        types: [{
+          description: "Sesión del citador (JSON)",
+          accept: { "application/json": [".json"] }
+        }]
+      });
+      const snapshot = captureDocument();
+      clearTimeout(S.autoSaveTimer);
+      C.Sessions.saveLocal(snapshot);
+      await C.Sessions.writeFile(handle, snapshot);
+      S.fileHandle = handle;
+      S.fileName = handle.name || "archivo";
+      setFileBaseline(snapshot);
+      updateSaveStatus(`Vinculado a ${S.fileName}`);
+      U.showToast("Archivo vinculado para autoguardado.");
+    } catch (error) {
+      if (error && error.name === "AbortError") return;
+      U.showToast("No se pudo vincular el archivo. Comprueba el permiso y vuelve a intentarlo.");
+    }
+  }
+
+  async function importFile(file) {
+    const hadUnsavedChanges = S.changesEnArchivo;
+    clearLinkedFile();
+    S.fileBaseline = null;
+    S.changesEnArchivo = hadUnsavedChanges;
+    if (!hadUnsavedChanges) updateSaveStatus("Borrador local");
+    await S.fileWritePromise;
+    const imported = await C.Sessions.importDocument(file);
+    if (imported.currentDocType) {
+      await ensureNormLoaded(imported.currentNormId);
+      const rule = S.ruleCache[imported.currentNormId];
+      if (!rule.documentTypes.some(type => type.id === imported.currentDocType)) {
+        throw new Error("El archivo selecciona un tipo de documento no válido para esa norma.");
+      }
+    }
+    const storedDraft = C.Sessions.loadLocal();
+    const localDraft = S.pendingLocalDraft
+      || (S.changesEnArchivo ? captureDocument() : storedDraft);
+    const hasLocalDraft = Boolean(S.pendingLocalDraft || storedDraft || S.changesEnArchivo);
+    const hasConflict = hasLocalDraft
+      && C.Sessions.comparable(localDraft) !== C.Sessions.comparable(imported);
+    S.pendingLocalDraft = hasConflict ? localDraft : null;
+    const loaded = await loadDocumentIntoInterface(imported);
+    if (!loaded) throw new Error("No se pudo cargar el documento importado.");
+    const loadedSnapshot = captureDocument();
+    setFileBaseline(loadedSnapshot);
+
+    showDraftConflict(Boolean(hasConflict));
+    if (hasConflict) {
+      updateSaveStatus("Borrador local");
+      U.showStatus("");
+      return;
+    }
+    if (!C.Sessions.saveLocal(loadedSnapshot)) updateSaveStatus("Sin exportar");
+    else updateSaveStatus("Borrador local");
+    U.showToast("Archivo cargado correctamente.");
+  }
+
+  async function resolveDraftConflict(restoreLocal) {
+    if (!S.pendingLocalDraft) return;
+    const draft = S.pendingLocalDraft;
+    S.pendingLocalDraft = null;
+    showDraftConflict(false);
+    if (restoreLocal) {
+      await loadDocumentIntoInterface(draft);
+      updateFileDirtyState();
+      scheduleAutoSave();
+      U.showToast("Borrador local restaurado.");
+      return;
+    }
+    const snapshot = captureDocument();
+    if (!C.Sessions.saveLocal(snapshot)) {
+      updateSaveStatus("Sin exportar");
+      return;
+    }
+    updateFileDirtyState();
+    updateSaveStatus(S.changesEnArchivo ? "Sin exportar" : "Borrador local");
+    U.showToast("Borrador local descartado.");
+  }
+
+  function clearLocalDraft() {
+    if (!global.confirm("Se borrarán las fuentes y el borrador guardados en este navegador. Esta acción no modifica archivos descargados ni otros dispositivos. ¿Continuar?")) return;
+    clearTimeout(S.autoSaveTimer);
+    if (!C.Sessions.clearLocal()) return;
+    S.pendingLocalDraft = null;
+    showDraftConflict(false);
+    clearLinkedFile();
+    S.fileBaseline = null;
+    S.changesEnArchivo = false;
+    S.sources = [];
+    S.drafts = {};
+    S.currentDraft = { fields: {}, authors: {} };
+    S.editingSourceId = null;
+    S.authorEditor = null;
+    updateSessionCounter();
+    renderAdminList();
+    renderForm();
+    C.AuthorEditor.restore(null);
+    updateSaveStatus("Borrador local");
+    U.showToast("Borrador local eliminado.");
+  }
+
+  function setupMultiTabNotice() {
+    if (typeof global.BroadcastChannel !== "function") return;
+    S.tabId = U.makeId();
+    S.openTabs = new Map();
+    S.broadcastChannel = new global.BroadcastChannel("citador-investigacion-open-tabs");
+    const refreshWarning = () => {
+      const now = Date.now();
+      S.openTabs.forEach((lastSeen, tabId) => {
+        if (now - lastSeen > 45000) S.openTabs.delete(tabId);
+      });
+      $("multi-tab-warning").hidden = S.openTabs.size === 0;
+    };
+    S.broadcastChannel.addEventListener("message", event => {
+      const message = event.data || {};
+      if (!message.tabId || message.tabId === S.tabId) return;
+      if (message.type === "bye") S.openTabs.delete(message.tabId);
+      else {
+        S.openTabs.set(message.tabId, Date.now());
+        if (message.type === "hello") {
+          S.broadcastChannel.postMessage({ type: "active", tabId: S.tabId });
+        }
+      }
+      refreshWarning();
+    });
+    const announce = () => S.broadcastChannel.postMessage({ type: "ping", tabId: S.tabId });
+    S.broadcastChannel.postMessage({ type: "hello", tabId: S.tabId });
+    announce();
+    const heartbeat = global.setInterval(announce, 15000);
+    global.addEventListener("pagehide", () => {
+      global.clearInterval(heartbeat);
+      S.broadcastChannel.postMessage({ type: "bye", tabId: S.tabId });
+      S.broadcastChannel.close();
+    }, { once: true });
+  }
+
+  function transferDraftToCurrentType(previousDraft) {
     const type = currentTypeConfig();
     if (!type || !previousDraft) return;
     const key = draftKey(S.currentNormId, type.id);
@@ -45,7 +347,7 @@
     if (!target.corporateAuthor && previousDraft.corporateAuthor) {
       target.corporateAuthor = true;
     }
-    if (!target.personalAuthorData && previousDraft.personalAuthorData) {
+    if (previousDraft.corporateAuthor && !target.personalAuthorData && previousDraft.personalAuthorData) {
       target.personalAuthorData = U.clone(previousDraft.personalAuthorData);
     }
   }
@@ -75,17 +377,17 @@
     });
   }
 
-  function getBuild(data, docType, normId) {
+  function getBuild(data, docType, normId, sourceId = S.editingSourceId, citationOptions = S.citationOptions) {
     const rule = S.ruleCache[normId] || (S.currentRule && S.currentRule.id === normId ? S.currentRule : null);
     if (!rule) return null;
     try {
       const options = {
-        ...S.citationOptions,
+        ...citationOptions,
         system: normId === "CSE" ? S.cseSystem : S.turabianSystem
       };
       if (normId === "CSE" && options.system !== "name-year") {
         const cseSources = S.sources.filter(source => source.normId === "CSE");
-        const editedSource = cseSources.find(source => source.id === S.editingSourceId);
+        const editedSource = cseSources.find(source => source.id === sourceId);
         if (options.system === "citation-sequence") {
           options.citationNumber = editedSource
             ? cseSources.findIndex(source => source.id === editedSource.id) + 1
@@ -216,7 +518,7 @@
       S.currentNormId = rule.id;
       S.ruleCache[rule.id] = rule;
       populateDocTypes();
-      transferDraftToCurrentNorm(previousDraft);
+      transferDraftToCurrentType(previousDraft);
       updateCitationSystemControls();
       renderForm();
       renderAdminList();
@@ -266,10 +568,12 @@
 
     function applyCorporateAuthorMode(typeConfig, checked) {
       const primary = primaryPersonAuthorField(typeConfig);
+      const wasCorporateAuthor = Boolean(S.currentDraft.corporateAuthor);
       S.currentDraft.corporateAuthor = Boolean(checked);
 
       if (checked && primary) {
-        if (!S.currentDraft.personalAuthorData) {
+        C.AuthorEditor.closeForField(primary.id);
+        if (!wasCorporateAuthor || !S.currentDraft.personalAuthorData) {
           S.currentDraft.personalAuthorData = {
             fields: U.clone(S.currentDraft.fields[primary.id] || ""),
             authors: U.clone(S.currentDraft.authors[primary.id] || [])
@@ -278,8 +582,11 @@
         S.currentDraft.fields[primary.id] = "";
         S.currentDraft.authors[primary.id] = [];
       } else if (!checked && primary && S.currentDraft.personalAuthorData) {
-        S.currentDraft.fields[primary.id] = S.currentDraft.personalAuthorData.fields;
-        S.currentDraft.authors[primary.id] = U.clone(S.currentDraft.personalAuthorData.authors);
+        if (wasCorporateAuthor || !U.clean(S.currentDraft.fields[primary.id])) {
+          S.currentDraft.fields[primary.id] = S.currentDraft.personalAuthorData.fields;
+          S.currentDraft.authors[primary.id] = U.clone(S.currentDraft.personalAuthorData.authors);
+        }
+        delete S.currentDraft.personalAuthorData;
       }
 
       if (primary) {
@@ -325,15 +632,20 @@
       input.addEventListener("focus", () => updateFieldHelp(field));
       if (field.isAuthor) {
         input.placeholder = "Ej. Juan Pérez; separa varias personas con punto y coma";
-        input.addEventListener("input", () => {
-          S.currentDraft.fields[field.id] = input.value;
+        const syncAuthorInput = format => {
           const people = parseAuthorText(input.value);
+          if (format) {
+            input.value = people.map(U.authorStorage).filter(Boolean).join("; ");
+          }
+          S.currentDraft.fields[field.id] = input.value;
           S.currentDraft.authors[field.id] = people;
           if (S.authorEditor && S.authorEditor.fieldId === field.id) {
             C.AuthorEditor.syncDirectInput(people);
           }
           updatePreviews();
-        });
+        };
+        input.addEventListener("input", () => syncAuthorInput(false));
+        input.addEventListener("change", () => syncAuthorInput(true));
       } else {
         input.placeholder = field.recommended ? "Dato recomendado; puedes dejarlo vacío" : "";
         input.addEventListener("input", () => {
@@ -440,7 +752,6 @@
     };
     if (existingIndex >= 0) S.sources[existingIndex] = source;
     else S.sources.push(source);
-    C.Sessions.saveLocal(S.sources);
     updateSessionCounter();
     renderAdminList();
     const key = draftKey(S.currentNormId, S.currentDocType);
@@ -450,6 +761,7 @@
     $("save-source").textContent = "＋ Agregar fuente";
     $("cancel-edit-source").hidden = true;
     renderForm();
+    scheduleAutoSave();
     U.showToast(existingIndex >= 0
       ? "Fuente actualizada correctamente."
       : "Fuente agregada. El formulario se limpió.");
@@ -458,6 +770,78 @@
   function referenceForSource(source) {
     const result = getBuild(source.data, source.docType, source.normId);
     return result ? result.reference : { html: U.escapeHtml(source.data.titulo || "Referencia no disponible"), text: source.data.titulo || "" };
+  }
+
+  function sourceCitationEntries(source, citations) {
+    if (source.normId === "CSE" && S.cseSystem !== "name-year") {
+      return [{ label: "Cita en el texto", value: citations.inicio }];
+    }
+    if (source.normId === "TURABIAN" && S.turabianSystem === "notes-bibliography") {
+      return [
+        { label: "Nota completa", value: citations.inicio },
+        { label: "Nota abreviada", value: citations.final }
+      ];
+    }
+    return [
+      { label: "Cita narrativa", value: citations.inicio },
+      { label: "Cita parentética", value: citations.final }
+    ];
+  }
+
+  async function showSourceCitation(source, details, button) {
+    if (!details.hidden) {
+      details.hidden = true;
+      button.setAttribute("aria-expanded", "false");
+      return;
+    }
+
+    details.hidden = false;
+    button.disabled = true;
+    details.replaceChildren();
+    try {
+      await ensureNormLoaded(source.normId);
+      const citationOptions = {
+        inicio: { author: false, year: false, title: false },
+        final: { author: false, year: false, title: false }
+      };
+      const result = getBuild(source.data, source.docType, source.normId, source.id, citationOptions);
+      if (!result) throw new Error(`No se pudo generar la cita para la norma ${source.normId}.`);
+
+      const title = U.clean(source.data.titulo) || U.clean(source.data.autor) || sourceTypeLabel(source);
+      const heading = document.createElement("strong");
+      heading.className = "source-citation-heading";
+      heading.textContent = `Citas de ${title}`;
+      details.appendChild(heading);
+
+      sourceCitationEntries(source, result.citations).forEach(entry => {
+        const row = document.createElement("div");
+        row.className = "source-citation-row";
+        const label = document.createElement("span");
+        label.className = "source-citation-label";
+        label.textContent = entry.label;
+        const value = document.createElement("span");
+        value.className = "source-citation-value";
+        value.id = `source-citation-value-${U.makeId()}`;
+        value.textContent = entry.value || "—";
+        const copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "copy-button source-citation-copy";
+        copy.textContent = "Copiar";
+        copy.setAttribute("aria-label", `Copiar ${entry.label.toLocaleLowerCase("es")}`);
+        copy.addEventListener("click", () => copyElement(value.id));
+        row.append(label, value, copy);
+        details.appendChild(row);
+      });
+      U.showStatus("");
+      button.setAttribute("aria-expanded", "true");
+    } catch (error) {
+      details.textContent = "No se pudieron generar las citas de esta fuente.";
+      U.showStatus(error.message || "No se pudo generar la cita de la fuente.");
+      U.showToast("No se pudo generar la cita de la fuente.");
+      button.setAttribute("aria-expanded", "true");
+    } finally {
+      button.disabled = false;
+    }
   }
 
   function sourceTypeLabel(source) {
@@ -493,6 +877,7 @@
     $("save-source").textContent = "Guardar cambios";
     $("cancel-edit-source").hidden = false;
     switchTab("citador");
+    scheduleAutoSave();
     U.showToast("Fuente cargada para edición.");
   }
 
@@ -504,6 +889,7 @@
     $("save-source").textContent = "＋ Agregar fuente";
     $("cancel-edit-source").hidden = true;
     renderForm();
+    scheduleAutoSave();
     U.showToast("Edición cancelada.");
   }
 
@@ -591,7 +977,6 @@
         checkbox.setAttribute("aria-label", `Incluir ${sourceTypeLabel(source)} en el listado`);
         checkbox.addEventListener("change", () => {
           source.selected = checkbox.checked;
-          C.Sessions.saveLocal(S.sources);
           updateSelectionSummary();
         });
 
@@ -620,7 +1005,22 @@
         edit.addEventListener("click", () => editSource(source.id));
         actions.append(edit, remove);
 
-        item.append(checkbox, content, actions);
+        const cite = document.createElement("button");
+        cite.type = "button";
+        cite.className = "view-source-citation";
+        cite.textContent = "Cita";
+        cite.setAttribute("aria-label", `Mostrar cita de ${sourceTypeLabel(source)}`);
+        cite.setAttribute("aria-expanded", "false");
+        const citationDetails = document.createElement("div");
+        citationDetails.className = "source-citation-details";
+        citationDetails.id = `source-citations-${U.makeId()}`;
+        citationDetails.hidden = true;
+        citationDetails.setAttribute("aria-live", "polite");
+        cite.setAttribute("aria-controls", citationDetails.id);
+        cite.addEventListener("click", () => showSourceCitation(source, citationDetails, cite));
+        actions.prepend(cite);
+
+        item.append(checkbox, content, actions, citationDetails);
         container.appendChild(item);
       });
     }
@@ -637,15 +1037,15 @@
     S.sources.forEach(source => {
       if (source.normId === normId) source.selected = checked;
     });
-    C.Sessions.saveLocal(S.sources);
     renderAdminList();
+    scheduleAutoSave();
   }
 
   function deleteSource(id) {
     S.sources = S.sources.filter(source => source.id !== id);
-    C.Sessions.saveLocal(S.sources);
     updateSessionCounter();
     renderAdminList();
+    scheduleAutoSave();
     U.showToast("Fuente eliminada.");
   }
 
@@ -762,14 +1162,45 @@
   }
 
   function bindEvents() {
+    global.addEventListener("beforeunload", event => {
+      if (!S.changesEnArchivo) return;
+      C.Sessions.saveLocal(captureDocument());
+      event.preventDefault();
+      event.returnValue = "";
+    });
+    global.document.addEventListener("input", event => {
+      if (event.target.closest("#dynamic-form-container, .citation-options, .author-panel")) scheduleAutoSave();
+    });
+    global.document.addEventListener("click", event => {
+      if (event.target.closest("#dynamic-form-container, #author-editor-controls")) scheduleAutoSave();
+    });
+    global.document.addEventListener("change", event => {
+      const target = event.target;
+      if (target.closest("#dynamic-form-container, .citation-options, .source-item, #author-editor-controls")
+        || target.matches("#norma-select, #doc-type-select, #turabian-system-select, #cse-system-select, #select-all-checkbox")) {
+        scheduleAutoSave();
+      }
+    });
+    global.document.addEventListener("keydown", event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        saveDocumentNow();
+      }
+    });
     $("tab-citador").addEventListener("click", () => switchTab("citador"));
     $("tab-admin").addEventListener("click", () => switchTab("admin"));
     $("doc-type-select").addEventListener("change", () => {
       if (S.authorEditor) C.AuthorEditor.cancel();
+      const previousDraft = S.currentDraft
+        ? U.clone(S.currentDraft)
+        : { fields: {}, authors: {} };
       S.currentDocType = $("doc-type-select").value;
+      transferDraftToCurrentType(previousDraft);
       renderForm();
     });
-    $("norma-select").addEventListener("change", () => loadNorm($("norma-select").value));
+    $("norma-select").addEventListener("change", async () => {
+      if (await loadNorm($("norma-select").value)) scheduleAutoSave();
+    });
     $("turabian-system-select").addEventListener("change", () => {
       S.turabianSystem = $("turabian-system-select").value;
       updateCitationSystemControls();
@@ -826,20 +1257,16 @@
       button.addEventListener("click", () => generateFinalOutput(button.dataset.generate));
     });
     $("copy-output").addEventListener("click", () => copyElement("bibliography-output"));
-    $("export-session").addEventListener("click", () => C.Sessions.exportSession(S.sources));
+    $("export-session").addEventListener("click", exportBackup);
+    $("link-file").addEventListener("click", linkFile);
+    $("clear-local-draft").addEventListener("click", clearLocalDraft);
+    $("restore-local-draft").addEventListener("click", () => resolveDraftConflict(true));
+    $("discard-local-draft").addEventListener("click", () => resolveDraftConflict(false));
     $("import-file").addEventListener("change", async event => {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       try {
-        const imported = await C.Sessions.importSession(file);
-        if (!global.confirm(`Se combinarán ${imported.length} fuentes con la sesión actual. Los registros existentes con el mismo identificador se actualizarán. ¿Continuar?`)) return;
-        const byId = new Map(S.sources.map(source => [source.id, source]));
-        imported.forEach(source => byId.set(source.id, source));
-        S.sources = [...byId.values()];
-        C.Sessions.saveLocal(S.sources);
-        updateSessionCounter();
-        renderAdminList();
-        U.showToast("Sesión cargada correctamente.");
+        await importFile(file);
       } catch (error) {
         U.showToast(error.message || "No se pudo cargar el archivo.");
       } finally {
@@ -850,10 +1277,23 @@
 
   async function init() {
     bindEvents();
+    setupMultiTabNotice();
     C.AuthorEditor.bind();
-    S.sources = C.Sessions.loadLocal();
+    const localDraft = C.Sessions.loadLocal();
+    if (localDraft) {
+      applyDocument(localDraft);
+      updateSaveStatus("Borrador local");
+    }
     updateSessionCounter();
-    await loadNorm($("norma-select").value || "APA7");
+    const savedAuthorEditor = S.authorEditor;
+    S.authorEditor = null;
+    await loadNorm(S.currentNormId || "APA7");
+    S.authorEditor = savedAuthorEditor;
+    C.AuthorEditor.restore(S.authorEditor);
+    if (S.editingSourceId && S.sources.some(source => source.id === S.editingSourceId)) {
+      $("save-source").textContent = "Guardar cambios";
+      $("cancel-edit-source").hidden = false;
+    }
     renderAdminList();
   }
 
